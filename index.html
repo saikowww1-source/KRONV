@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KRONV eSports — Официальный портал статистики | Standoff 2</title>
+  <style>
+    :root {
+      --bg-main: #0f131a;
+      --bg-card: #181e29;
+      --bg-hover: #212938;
+      --border: #2a3446;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --win: #22c55e;
+      --win-bg: rgba(34, 197, 94, 0.15);
+      --lose: #f85149;
+      --lose-bg: rgba(248, 81, 73, 0.15);
+      --gold: #eab308;
+    }
+
+    body.light-theme {
+      --bg-main: #eef2f6;
+      --bg-card: #ffffff;
+      --bg-hover: #f8fafc;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); line-height: 1.5; transition: 0.2s; padding-bottom: 30px; }
+    .container { max-width: 1050px; margin: 0 auto; padding: 14px; }
+
+    /* Header */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .team-brand { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      width: 58px; height: 58px; border-radius: 12px;
+      background: linear-gradient(135deg, #0f172a, #334155);
+      border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 22px; color: #fff; letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+    .team-title h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; }
+    .team-title p { color: var(--text-muted); font-size: 13px; }
+    .btn {
+      background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 10px; text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .stat-val.green { color: var(--win); }
+    .stat-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-top: 4px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .tab {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 10px; overflow-x: auto; margin-bottom: 20px; -webkit-overflow-scrolling: touch;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--bg-hover); color: var(--text-muted); font-size: 11px; text-transform: uppercase; cursor: pointer; user-select: none; }
+    th:hover { color: var(--text-main); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-hover); }
+    .player-cell { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .flag { font-size: 16px; }
+    .role-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .rating-high { color: var(--win); font-weight: 800; }
+    .rating-mid { color: var(--text-main); font-weight: 700; }
+    .rating-low { color: var(--lose); font-weight: 700; }
+
+    /* Roster Cards */
+    .roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .player-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 15px;
+    }
+    .pc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+    .pc-nick { font-size: 17px; font-weight: 800; }
+    .pc-real { font-size: 12px; color: var(--text-muted); }
+    .pc-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; text-align: center; background: var(--bg-hover); padding: 8px; border-radius: 6px; }
+    .pc-m-val { font-weight: 800; font-size: 15px; }
+    .pc-m-lbl { font-size: 11px; color: var(--text-muted); }
+    .pc-fact { font-size: 13px; color: var(--text-muted); }
+
+    /* Matches */
+    .match-list { display: flex; flex-direction: column; gap: 8px; }
+    .match-row {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .m-left { display: flex; align-items: center; gap: 10px; }
+    .m-badge { padding: 4px 8px; border-radius: 4px; font-weight: 800; font-size: 11px; min-width: 50px; text-align: center; }
+    .m-win { background: var(--win-bg); color: var(--win); }
+    .m-lose { background: var(--lose-bg); color: var(--lose); }
+    .m-score { font-weight: 800; font-size: 15px; min-width: 50px; }
+    .m-opp { font-weight: 700; font-size: 14px; }
+    .m-meta { font-size: 12px; color: var(--text-muted); }
+    .m-map { background: var(--bg-hover); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+
+    footer { text-align: center; color: var(--text-muted); font-size: 12px; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="team-brand">
+        <div class="logo-box">KV</div>
+        <div class="team-title">
+          <h1>KRONV eSports</h1>
+          <p>Standoff 2 • Официальный портал статистики • 14 матчей</p>
+        </div>
+      </div>
+      <div>
+        <button class="btn" onclick="toggleTheme()">🌓 Тема (HLTV / Ice)</button>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val">14</div><div class="stat-label">Матчей (277 р.)</div></div>
+      <div class="stat-card"><div class="stat-val green">10W - 4L</div><div class="stat-label">Победы / Поражения</div></div>
+      <div class="stat-card"><div class="stat-val green">71.4%</div><div class="stat-label">Общий винрейт</div></div>
+      <div class="stat-card"><div class="stat-val">75.0%</div><div class="stat-label">Винрейт нового ростера</div></div>
+      <div class="stat-card"><div class="stat-val">1.31</div><div class="stat-label">Топ рейтинг (szefe)</div></div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('stats', this)">📊 Статистика</div>
+      <div class="tab" onclick="switchTab('roster', this)">👥 Карточки ростера</div>
+      <div class="tab" onclick="switchTab('matches', this)">⚔️ Матчи (14)</div>
+      <div class="tab" onclick="switchTab('ex', this)">🔄 Экс-ростер</div>
+    </div>
+
+    <!-- TAB 1: TABLE -->
+    <div id="stats" class="section active">
+      <div class="table-wrap">
+        <table id="statsTable">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">Игрок ↕</th>
+              <th onclick="sortTable(1)">Карты ↕</th>
+              <th onclick="sortTable(2)">Раунды ↕</th>
+              <th onclick="sortTable(3)">К / А / С</th>
+              <th onclick="sortTable(4)">K/D ↕</th>
+              <th onclick="sortTable(5)">KPR ↕</th>
+              <th onclick="sortTable(6)">ADR ↕</th>
+              <th onclick="sortTable(7)">MVP ↕</th>
+              <th onclick="sortTable(8)">Рейтинг ↕</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇺🇿</span> szefe <span class="role-badge">Entry</span></div></td>
+              <td>5</td><td>100</td><td>93 / 14 / 64</td>
+              <td class="rating-high">1.45</td><td>0.93</td><td>90.5</td><td>17</td>
+              <td class="rating-high">1.31</td>
+            </tr>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇷🇺</span> Blossom <span class="role-badge">Rifler</span></div></td>
+              <td>7</td><td>141</td><td>117 / 29 / 84</td>
+              <td class="rating-high">1.39</td><td>0.83</td><td>83.5</td><td>16</td>
+              <td class="rating-high">1.24</td>
+            </tr>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇷🇺</span> inko <span class="role-badge">CEO / 6th</span></div></td>
+              <td>13</td><td>254</td><td>214 / 44 / 169</td>
+              <td class="rating-high">1.27</td><td>0.84</td><td>83.6</td><td>32</td>
+              <td class="rating-high">1.21</td>
+            </tr>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇷🇺</span> saiko <span class="role-badge">IGL / Captain</span></div></td>
+              <td>12</td><td>240</td><td>214 / 48 / 186</td>
+              <td class="rating-high">1.15</td><td>0.89</td><td>89.0</td><td>33</td>
+              <td class="rating-high">1.19</td>
+            </tr>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇷🇺</span> London <span class="role-badge">Anchor</span></div></td>
+              <td>6</td><td>121</td><td>96 / 18 / 90</td>
+              <td class="rating-mid">1.07</td><td>0.79</td><td>78.2</td><td>16</td>
+              <td class="rating-mid">1.09</td>
+            </tr>
+            <tr>
+              <td><div class="player-cell"><span class="flag">🇷🇺</span> shady <span class="role-badge">Support / Lurk</span></div></td>
+              <td>12</td><td>244</td><td>113 / 46 / 167</td>
+              <td class="rating-low">0.68</td><td>0.46</td><td>52.0</td><td>16</td>
+              <td class="rating-low">0.86</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: ROSTER CARDS -->
+    <div id="roster" class="section">
+      <div class="roster-grid">
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇺🇿 szefe</div><div class="pc-real">Alisher • Энтри / Керри</div></div>
+            <span class="role-badge">Рейтинг 1.31</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">1.45</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">0.93</div><div class="pc-m-lbl">KPR</div></div>
+            <div><div class="pc-m-val">17</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Талисман побед: 100% винрейт нового ростера в матчах, где он выходит в стартовом составе.</div>
+        </div>
+
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇷🇺 Blossom</div><div class="pc-real">Kirill • Рифлер / Клатчер</div></div>
+            <span class="role-badge">Рейтинг 1.24</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">1.39</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">117</div><div class="pc-m-lbl">Киллы</div></div>
+            <div><div class="pc-m-val">16</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Перешёл из [Villa], где играл под ником «шрек 2», и в следующей же встрече закрыл бывших 13:4 (21/9).</div>
+        </div>
+
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇷🇺 inko</div><div class="pc-real">CEO / 6-й игрок</div></div>
+            <span class="role-badge">Рейтинг 1.21</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">1.27</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">214</div><div class="pc-m-lbl">Киллы</div></div>
+            <div><div class="pc-m-val">32</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Рекордсмен клуба по очкам за одну карту (73 счёта против Villa) и соавтор рекорда фрагов (214).</div>
+        </div>
+
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇷🇺 saiko</div><div class="pc-real">Samir • Капитан / IGL</div></div>
+            <span class="role-badge">Рейтинг 1.19</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">1.15</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">214</div><div class="pc-m-lbl">Киллы</div></div>
+            <div><div class="pc-m-val">33</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Абсолютный рекордсмен KRONV по звёздам MVP (33) и лидер клуба по киллам (214).</div>
+        </div>
+
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇷🇺 London</div><div class="pc-real">Igor • Опорник</div></div>
+            <span class="role-badge">Рейтинг 1.09</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">1.07</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">96</div><div class="pc-m-lbl">Киллы</div></div>
+            <div><div class="pc-m-val">16</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Оформил 26 фрагов и 6 MVP за одну карту против [qwo77], забирая в среднем 2.7 MVP за матч.</div>
+        </div>
+
+        <div class="player-card">
+          <div class="pc-header">
+            <div><div class="pc-nick">🇷🇺 shady</div><div class="pc-real">Yan • Саппорт / Люркер</div></div>
+            <span class="role-badge">Рейтинг 0.86</span>
+          </div>
+          <div class="pc-metrics">
+            <div><div class="pc-m-val">0.68</div><div class="pc-m-lbl">K/D</div></div>
+            <div><div class="pc-m-val">46</div><div class="pc-m-lbl">Ассисты</div></div>
+            <div><div class="pc-m-val">16</div><div class="pc-m-lbl">MVP</div></div>
+          </div>
+          <div class="pc-fact">Лидер клуба по ассистам (46) и «железный человек» состава — 244 сыгранных раунда.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MATCHES -->
+    <div id="matches" class="section">
+      <div class="match-list">
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 6</span><div><div class="m-opp">vs [BRSR]</div><div class="m-meta">Новый ростер • Турнир</div></div></div><span class="m-map">Hanami</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 1</span><div><div class="m-opp">vs [BRSR]</div><div class="m-meta">Новый ростер • Турнир</div></div></div><span class="m-map">Hanami</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-lose">LOSE</span><span class="m-score">11 : 13</span><div><div class="m-opp">vs [qwo77]</div><div class="m-meta">Новый ростер • Реванш</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-lose">LOSE</span><span class="m-score">11 : 13</span><div><div class="m-opp">vs [volo] VOLOVNO</div><div class="m-meta">Piratik Tournament • Полуфинал</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 10</span><div><div class="m-opp">vs [qwo77]</div><div class="m-meta">Новый ростер • Тест-прак</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 4</span><div><div class="m-opp">vs [Villa]</div><div class="m-meta">Новый ростер • Тест-прак</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 7</span><div><div class="m-opp">vs [7dney]</div><div class="m-meta">Новый ростер • Дебют</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 11</span><div><div class="m-opp">vs [weekw]</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 0</span><div><div class="m-opp">vs [ZQXSQ]</div><div class="m-meta">Экс-ростер • Сухая победа</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 10</span><div><div class="m-opp">vs [Villa]</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 2</span><div><div class="m-opp">vs Экс-соперник</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Rust</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-lose">LOSE</span><span class="m-score">8 : 13</span><div><div class="m-opp">vs Экс-соперник</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Hanami</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-win">WIN</span><span class="m-score">13 : 9</span><div><div class="m-opp">vs Экс-соперник</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Dune</span></div>
+        <div class="match-row"><div class="m-left"><span class="m-badge m-lose">LOSE</span><span class="m-score">5 : 13</span><div><div class="m-opp">vs Экс-соперник</div><div class="m-meta">Экс-ростер</div></div></div><span class="m-map">Dune</span></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: EX-ROSTER -->
+    <div id="ex" class="section">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Экс-игрок</th><th>Карты</th><th>Раунды</th><th>К / А / С</th><th>K/D</th><th>MVP</th><th>Рейтинг</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>⚡ t1yers</td><td>7</td><td>136</td><td>140 / 33 / 91</td><td>1.54</td><td>24</td><td class="rating-high">1.37</td></tr>
+            <tr><td>🧩 h. (замена)</td><td>1</td><td>13</td><td>10 / 3 / 5</td><td>2.00</td><td>1</td><td class="rating-high">1.30</td></tr>
+            <tr><td>🎯 Wiliam</td><td>7</td><td>136</td><td>101 / 21 / 90</td><td>1.12</td><td>14</td><td class="rating-mid">1.12</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <footer>KRONV eSports Stats Portal © 2027 • Standoff 2</footer>
+  </div>
+
+  <script>
+    function switchTab(id, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      el.classList.add('active');
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+    }
+
+    function sortTable(n) {
+      const table = document.getElementById("statsTable");
+      let switching = true, dir = "desc", switchcount = 0;
+      while (switching) {
+        switching = false;
+        const rows = table.rows;
+        for (let i = 1; i < (rows.length - 1); i++) {
+          let shouldSwitch = false;
+          const x = rows[i].getElementsByTagName("TD")[n];
+          const y = rows[i + 1].getElementsByTagName("TD")[n];
+          const xVal = parseFloat(x.innerText.replace(/[^\d.-]/g, ''));
+          const yVal = parseFloat(y.innerText.replace(/[^\d.-]/g, ''));
+          if (!isNaN(xVal) && !isNaN(yVal)) {
+            if (dir === "desc" ? xVal < yVal : xVal > yVal) { shouldSwitch = true; break; }
+          } else {
+            if (dir === "desc" ? x.innerText.toLowerCase() < y.innerText.toLowerCase() : x.innerText.toLowerCase() > y.innerText.toLowerCase()) { shouldSwitch = true; break; }
+          }
+        }
+        if (shouldSwitch) {
+          rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+          switching = true;
+          switchcount++;
+        } else if (switchcount === 0 && dir === "desc") {
+          dir = "asc";
+          switching = true;
+        }
+      }
+    }
+  </script>
+</body>
+</html>
